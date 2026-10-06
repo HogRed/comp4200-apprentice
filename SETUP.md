@@ -3,14 +3,27 @@
 Do this once, in the first week. Plan on 30–60 minutes. If you get stuck, bring your
 laptop to class on Tuesday; setup problems are the first thing we fix.
 
+## Before you start: your laptop
+
+The course's PyTorch build runs on:
+
+- **Windows** 10 or 11, 64-bit.
+- **macOS 14 (Sonoma) or newer on an Apple Silicon Mac** (M1 or later).
+- **Linux**, 64-bit.
+
+An **Intel Mac**, or an Apple Silicon Mac on macOS 13 or older, can't install it. Update
+macOS if you can. If you can't, tell your instructor in week 1: you can do every project
+on Google Colab in your browser or on a department lab machine.
+
 ## 1. Install the tools
 
-You need **git**, **uv** (it installs Python and every package for you), and a
-**GitHub** account.
+You need **git**, **uv** (it installs Python and every package for you), the **GitHub
+CLI** (it signs git in to GitHub), and a **GitHub** account.
 
 **Windows (PowerShell):**
 ```powershell
 winget install --id Git.Git -e
+winget install --id GitHub.cli -e
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
@@ -19,8 +32,22 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 xcode-select --install          # provides git
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
+Then install the GitHub CLI: download the macOS installer from <https://cli.github.com>
+(or run `brew install gh` if you use Homebrew).
 
-Close and reopen your terminal, then check: `git --version` and `uv --version`.
+Close and reopen your terminal, then check: `git --version`, `gh --version`, and `uv --version`.
+
+Now sign in and set two git defaults:
+
+```bash
+gh auth login                   # choose GitHub.com, HTTPS, and "Login with a web browser"
+gh auth setup-git               # lets git push and pull with that sign-in
+git config --global pull.rebase false
+```
+
+GitHub stopped accepting passwords for git years ago; `gh auth login` is what lets
+`git push` work. The last line tells git how to combine work when you pull, so it
+doesn't stop and ask.
 
 ## 2. Make your private repository
 
@@ -82,22 +109,61 @@ Paste the pull request's link into the Canvas assignment.
 
 ```bash
 git switch main
-git pull upstream main     # get the new project
+git pull origin main                 # bring in your merged pull requests
+git pull --no-edit upstream main     # get the new project
 git push origin main
-git switch -c week03       # use the week's number
+git switch -c week03                 # use the week's number
 ```
+
+Pull from `origin` first: once you merge a graded pull request on GitHub, your `main`
+there has a commit your laptop doesn't, and pushing without it is rejected.
 
 Work in `projects/week03-.../project.ipynb`, run its tests, commit, push, open a pull
 request into your own `main`, and submit the link on Canvas. After your project is
 graded, merge the pull request.
 
-## Using a Kaggle GPU (manufacture mode)
+## Using a GPU on Google Colab (manufacture mode)
 
-Later weeks train larger models on Kaggle's free GPUs. In a Kaggle notebook with a GPU
-enabled, upload your `project.ipynb` and run this in its first cell:
+Every project runs on your laptop in `bench` mode. A few later weeks also have a
+`manufacture` mode that trains a full-size model on a free GPU. Use Google Colab for it.
+
+1. Go to <https://colab.research.google.com> and choose **File → Upload notebook**.
+   Upload your `project.ipynb`.
+2. Choose **Runtime → Change runtime type → T4 GPU**, then **Save**. Without this step
+   you get a CPU, and the notebook stays in `bench` mode.
+3. Add a new cell at the very top and run it:
+
+   ```python
+   !pip install -q --no-deps "git+https://github.com/HogRed/comp4200-apprentice"
+
+   import os
+   from google.colab import drive
+
+   drive.mount("/content/drive")
+   os.environ["ATELIER_CACHE"] = "/content/drive/MyDrive/comp4200-cache"
+   ```
+
+   `--no-deps` installs only the course's helper code. Colab already has PyTorch and
+   Jupyter, and replacing them in a running session can break the notebook. The last two
+   lines keep downloaded checkpoints in your Google Drive, so a disconnect doesn't cost
+   you the download.
+4. Run the notebook. `workbench.start()` detects the GPU and switches to `manufacture`
+   mode on its own.
+5. When you finish, choose **File → Download → Download .ipynb**, save it over your
+   `project.ipynb`, **delete the setup cell you added**, then commit and push as usual.
+
+Colab disconnects after about 90 minutes without activity, and on busy evenings it
+sometimes has no free GPU. Start GPU runs early in the week, not the night before.
+
+### If Colab has no GPU: Kaggle
+
+Kaggle gives every account 30 free GPU hours a week. At <https://www.kaggle.com>, choose
+**Create → New Notebook**, then **File → Import Notebook** and upload your `project.ipynb`.
+Under **Settings → Accelerator**, choose a GPU. Then add this at the top and run it:
 
 ```python
-!pip install -q "git+https://github.com/HogRed/comp4200-apprentice"
+!pip install -q --no-deps "git+https://github.com/HogRed/comp4200-apprentice"
 ```
 
-`workbench.start()` detects the GPU and switches to `manufacture` mode on its own.
+Kaggle needs phone verification on your account before it turns on GPUs, so do that
+once in week 1. Download the notebook when you finish, the same as on Colab.

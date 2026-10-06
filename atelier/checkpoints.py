@@ -31,8 +31,8 @@ def cache_dir() -> Path:
     """Return the checkpoint cache folder, creating it if needed.
 
     Returns:
-        `$ATELIER_CACHE` if set, otherwise `~/.cache/comp4200`. Kaggle has a normal
-        home directory, so the default works there too.
+        `$ATELIER_CACHE` if set, otherwise `~/.cache/comp4200`. On Colab, students point
+        ATELIER_CACHE at Google Drive so checkpoints survive a disconnect.
     """
     override = os.environ.get(CACHE_ENV_VAR)
     root = Path(override) if override else Path.home() / ".cache" / "comp4200"

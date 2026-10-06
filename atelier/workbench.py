@@ -18,7 +18,7 @@ import torch
 from atelier import checkpoints
 from atelier.config import MODES, get_config
 
-DEFAULT_SEED = 1851  # the year of the Great Exhibition
+DEFAULT_SEED = 1851  # the year the course's story is set
 MODE_ENV_VAR = "ATELIER_MODE"
 
 
