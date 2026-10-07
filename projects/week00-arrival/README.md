@@ -21,3 +21,6 @@
 
 **Submit:** push your `week00` branch, open a pull request into your own `main`, and paste the
 pull request link into Canvas.
+
+**Grading:** this one is ungraded. It's practice for the workflow every graded project uses, and
+the week 1 project assumes your setup works, so finish it in the first week.
