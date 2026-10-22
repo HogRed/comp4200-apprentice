@@ -42,8 +42,9 @@ def load_exports(notebook: str | Path) -> SimpleNamespace:
         exec(compile(cell.source, f"{path.name}[cell {index}]", "exec"), namespace)  # noqa: S102
     if not found:
         raise ValueError(f"{path} has no code cells tagged {EXPORT_TAG!r}")
-    namespace.pop("__builtins__", None)
-    return SimpleNamespace(**namespace)
+    # Leave the namespace itself alone: it is every exported function's globals, and
+    # code such as torch.autograd.Function.apply looks up __builtins__ there.
+    return SimpleNamespace(**{k: v for k, v in namespace.items() if k != "__builtins__"})
 
 
 def project_notebook(test_file: str | Path) -> Path:

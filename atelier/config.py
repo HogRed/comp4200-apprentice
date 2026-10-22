@@ -13,6 +13,50 @@ CONFIGS: dict[str, dict[str, dict]] = {
         "bench": {"est_minutes": 1, "budget_minutes": 2},
         "manufacture": {"est_minutes": 1, "budget_minutes": 2},
     },
+    "week01": {
+        "bench": {
+            "est_minutes": 1,
+            "budget_minutes": 8,
+            "n_train": 10_000,
+            "n_val": 1_000,
+            "batch_size": 64,
+            "epochs": 3,
+            "lr": 0.1,
+            "hidden": 128,
+        },
+        "manufacture": {
+            "est_minutes": 5,
+            "budget_minutes": 15,
+            "n_train": 60_000,
+            "n_val": 10_000,
+            "batch_size": 128,
+            "epochs": 10,
+            "lr": 0.1,
+            "hidden": 128,
+        },
+    },
+    "week02": {
+        "bench": {
+            "est_minutes": 3,
+            "budget_minutes": 8,
+            "n_train": 20_000,
+            "n_val": 2_000,
+            "batch_size": 64,
+            "epochs": 10,
+            "lr": 0.01,
+            "momentum": 0.9,
+        },
+        "manufacture": {
+            "est_minutes": 10,
+            "budget_minutes": 30,
+            "n_train": 50_000,
+            "n_val": 10_000,
+            "batch_size": 128,
+            "epochs": 15,
+            "lr": 0.01,
+            "momentum": 0.9,
+        },
+    },
 }
 
 

@@ -23,8 +23,19 @@ class Checkpoint:
     sha256: str
 
 
+RELEASES = "https://github.com/HogRed/comp4200-apprentice/releases/download"
+
 # Filled in as each Part's GitHub Release is published on the apprentice repo.
-REGISTRY: dict[str, Checkpoint] = {}
+REGISTRY: dict[str, Checkpoint] = {
+    "week01-two-layer.pt": Checkpoint(
+        url=f"{RELEASES}/part-1/week01-two-layer.pt",
+        sha256="92e3e65813c192e2719220c1a4e965f431149b44a2b26f396d6e5f1d860635c1",
+    ),
+    "week02-lensnet.pt": Checkpoint(
+        url=f"{RELEASES}/part-1/week02-lensnet.pt",
+        sha256="249f8892754dd33ac87b9eca6a22bc9f45e829249aeec7abfcf78a8922fde7e6",
+    ),
+}
 
 
 def cache_dir() -> Path:
