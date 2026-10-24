@@ -35,6 +35,10 @@ REGISTRY: dict[str, Checkpoint] = {
         url=f"{RELEASES}/part-1/week02-lensnet.pt",
         sha256="249f8892754dd33ac87b9eca6a22bc9f45e829249aeec7abfcf78a8922fde7e6",
     ),
+    "week03-resnet8.pt": Checkpoint(
+        url=f"{RELEASES}/part-1/week03-resnet8.pt",
+        sha256="0471dd8b8de28aefc7169033770b50edc018945cf7a57f5ad12e9fbe50b0d57c",
+    ),
 }
 
 
@@ -80,16 +84,33 @@ def fetch(name: str) -> Path:
     target = cache_dir() / name
     if target.exists() and sha256_of(target) == entry.sha256:
         return target
+    return download_verified(entry.url, entry.sha256, target)
 
+
+def download_verified(url: str, sha256: str, target: Path) -> Path:
+    """Download url to target, keeping it only if its SHA-256 digest matches.
+
+    Args:
+        url: Where to download from.
+        sha256: The hex digest the file must have.
+        target: Where the verified file ends up.
+
+    Returns:
+        target.
+
+    Raises:
+        urllib.error.URLError: if the download fails.
+        ValueError: if the downloaded file does not match its checksum.
+    """
     # Download beside the target and rename only after the checksum passes, so an
     # interrupted or corrupted download is never mistaken for a good cached file.
     partial = target.with_name(target.name + ".part")
     try:
-        urllib.request.urlretrieve(entry.url, partial)
+        urllib.request.urlretrieve(url, partial)
         actual = sha256_of(partial)
-        if actual != entry.sha256:
+        if actual != sha256:
             raise ValueError(
-                f"Checksum mismatch for {name}: expected {entry.sha256}, got {actual}. "
+                f"Checksum mismatch for {target.name}: expected {sha256}, got {actual}. "
                 "The download may be corrupted; run the cell again."
             )
         partial.replace(target)

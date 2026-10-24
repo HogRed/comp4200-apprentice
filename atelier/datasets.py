@@ -10,13 +10,43 @@ because that is a skill the course teaches.
 
 from __future__ import annotations
 
+import urllib.error
+import zipfile
 from pathlib import Path
 
 import torch
 
-from atelier.checkpoints import cache_dir
+from atelier.checkpoints import RELEASES, cache_dir, download_verified
 
 SUBSET_SEED = 1851
+
+# The course mirror of CIFAR-10's original archive (https://www.cs.toronto.edu/~kriz/cifar.html),
+# byte for byte. The original host took over 20 minutes to serve it to a CI runner; the mirror takes seconds.
+CIFAR10_URL = f"{RELEASES}/datasets/cifar-10-python.tar.gz"
+CIFAR10_SHA256 = "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce"
+
+# EuroSAT (Helber et al. 2019, https://arxiv.org/abs/1709.00029): 27,000 Sentinel-2 tiles, 64x64 RGB,
+# ten land-use classes. The course mirror holds the same bytes as torchvision's source, the
+# Hugging Face copy below (md5 c8fa014336c82ac7804f0398fcb19387, which is torchvision's checksum).
+EUROSAT_URL = f"{RELEASES}/datasets/EuroSAT.zip"
+EUROSAT_FALLBACK_URL = (
+    "https://huggingface.co/datasets/torchgeo/eurosat/resolve/"
+    "c877bcd43f099cd0196738f714544e355477f3fd/EuroSAT.zip"
+)
+EUROSAT_SHA256 = "8ebea626349354c5328b142b96d0430e647051f26efc2dc974c843f25ecf70bd"
+# Alphabetical, which is also the folder order inside the zip: the label is the index here.
+EUROSAT_CLASSES = (
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake",
+)
 
 
 def data_dir() -> Path:
@@ -85,6 +115,23 @@ def mnist(cfg: dict) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Te
     return x_train, y_train, x_val, y_val
 
 
+def _fetch_cifar10_archive() -> None:
+    """Put CIFAR-10's archive in the data folder from the course mirror, if it isn't there yet.
+
+    torchvision finds a verified archive already in place and extracts it instead of
+    downloading from the original host. If the mirror can't be reached, this prints a note
+    and torchvision downloads from the original host as before.
+    """
+    folder = data_dir()
+    archive = folder / "cifar-10-python.tar.gz"
+    if archive.exists() or (folder / "cifar-10-batches-py").exists():
+        return
+    try:
+        download_verified(CIFAR10_URL, CIFAR10_SHA256, archive)
+    except urllib.error.URLError:
+        print("Course mirror unreachable; downloading CIFAR-10 (170 MB) from the original host.")
+
+
 def _load_cifar10_split(train: bool) -> tuple[torch.Tensor, torch.Tensor]:
     """Download one CIFAR-10 split once, then return its images and labels.
 
@@ -97,6 +144,7 @@ def _load_cifar10_split(train: bool) -> tuple[torch.Tensor, torch.Tensor]:
     # Imported here so `import atelier` stays fast for weeks that never touch images.
     from torchvision.datasets import CIFAR10
 
+    _fetch_cifar10_archive()
     split = CIFAR10(root=data_dir(), train=train, download=True)
     # CIFAR stores pixels as (N, H, W, C); PyTorch convolutions want (N, C, H, W).
     # .contiguous() makes the permuted view a real copy so later slicing stays fast.
@@ -122,3 +170,76 @@ def cifar10(cfg: dict) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.
         *_load_cifar10_split(train=False), cfg["n_val"], SUBSET_SEED + 1, "n_val"
     )
     return x_train, y_train, x_val, y_val
+
+
+def _fetch_eurosat_archive() -> Path:
+    """Put EuroSAT's zip in the data folder, trying the course mirror and then Hugging Face.
+
+    Returns:
+        Path to the checksum-verified EuroSAT.zip.
+
+    Raises:
+        urllib.error.URLError: if neither host can be reached.
+        ValueError: if a download does not match its checksum.
+    """
+    archive = data_dir() / "EuroSAT.zip"
+    if archive.exists():
+        return archive
+    try:
+        return download_verified(EUROSAT_URL, EUROSAT_SHA256, archive)
+    except urllib.error.URLError:
+        print("Course mirror unreachable; downloading EuroSAT (94 MB) from the original host.")
+    return download_verified(EUROSAT_FALLBACK_URL, EUROSAT_SHA256, archive)
+
+
+def eurosat(cfg: dict) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Return a class-balanced EuroSAT training and validation slice.
+
+    Args:
+        cfg: A week config with "per_class_train" and "per_class_val".
+
+    Returns:
+        x_train (10 * per_class_train, 3, 64, 64) uint8, y_train int64,
+        x_val (10 * per_class_val, 3, 64, 64) uint8, y_val int64.
+        Labels are indices into EUROSAT_CLASSES. The two slices never share an image.
+
+    Raises:
+        ValueError: if a class has fewer than per_class_train + per_class_val images.
+    """
+    n_train, n_val = cfg["per_class_train"], cfg["per_class_val"]
+    cached = data_dir() / f"eurosat-{n_train}-{n_val}-{SUBSET_SEED}.pt"
+    if cached.exists():
+        return torch.load(cached, weights_only=True)  # a tuple of four plain tensors
+
+    # Imported here so `import atelier` stays fast for weeks that never touch images.
+    import numpy as np
+    from PIL import Image
+
+    generator = torch.Generator().manual_seed(SUBSET_SEED)  # one generator, classes in order
+    images: dict[str, list[torch.Tensor]] = {"train": [], "val": []}
+    labels: dict[str, list[int]] = {"train": [], "val": []}
+    with zipfile.ZipFile(_fetch_eurosat_archive()) as archive:
+        names = sorted(archive.namelist())
+        for label, cls in enumerate(EUROSAT_CLASSES):
+            files = [n for n in names if n.startswith(f"2750/{cls}/") and n.endswith(".jpg")]
+            if len(files) < n_train + n_val:
+                raise ValueError(
+                    f"{cls} has {len(files)} images, need {n_train + n_val} "
+                    "(per_class_train + per_class_val)"
+                )
+            order = torch.randperm(len(files), generator=generator).tolist()
+            picks = {"train": order[:n_train], "val": order[n_train : n_train + n_val]}
+            for split, indices in picks.items():
+                for i in indices:
+                    with archive.open(files[i]) as handle:
+                        pixels = np.array(Image.open(handle).convert("RGB"))  # (64, 64, 3)
+                    images[split].append(torch.from_numpy(pixels).permute(2, 0, 1))
+                    labels[split].append(label)
+    result = (
+        torch.stack(images["train"]).contiguous(),  # (10 * n_train, 3, 64, 64)
+        torch.tensor(labels["train"]),
+        torch.stack(images["val"]).contiguous(),
+        torch.tensor(labels["val"]),
+    )
+    torch.save(result, cached)
+    return result
