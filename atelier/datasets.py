@@ -6,10 +6,16 @@
 Each function downloads its data once into the shared cache (see atelier.checkpoints),
 then returns tensors. Wrapping them in a Dataset and DataLoader is left to the notebook,
 because that is a skill the course teaches.
+
+Week 6 adds two text sources: `master_zacharius()`, a vendored short story (Jules Verne, 1854,
+Project Gutenberg #28657, public domain in the USA), and `gpt2_ranks()`, GPT-2's merge table.
 """
 
 from __future__ import annotations
 
+import hashlib
+import importlib.resources
+import os
 import urllib.error
 import zipfile
 from pathlib import Path
@@ -243,3 +249,60 @@ def eurosat(cfg: dict) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.
     )
     torch.save(result, cached)
     return result
+
+
+# Week 6. The story is vendored inside the package so it reads the same offline, on Colab, and in CI.
+MASTER_ZACHARIUS_SHA256 = "a9ffa861da3820dc5e7fb2d4de32e69f200c6d81842b3fa2084b1099dfc6b66f"
+GPT2_ENDOFTEXT = "<|endoftext|>"
+GPT2_ENDOFTEXT_ID = 50256
+
+
+def _story_bytes() -> bytes:
+    """Return the raw bytes of the vendored story (tests monkeypatch this)."""
+    return (importlib.resources.files("atelier") / "data" / "master_zacharius.txt").read_bytes()
+
+
+def master_zacharius() -> str:
+    """Return the text of "Master Zacharius", the corpus for week 6.
+
+    Source: Jules Verne, "Maitre Zacharius" (1854), English translation from Project Gutenberg
+    ebook #28657, public domain in the USA. The Gutenberg header and licence are removed and
+    illustration markers dropped; the file keeps the title line through the last paragraph.
+
+    Returns:
+        The story, 70,909 characters, first line `MASTER ZACHARIUS`, one trailing newline.
+
+    Raises:
+        RuntimeError: if the vendored master_zacharius.txt does not match MASTER_ZACHARIUS_SHA256.
+
+    Why this works: the file is read as bytes and decoded as UTF-8 always, never with the
+    machine's locale (cp1252 on Windows would change every count), and CRLF is normalized
+    first, so a Windows checkout gives the same text. The checksum then pins that text exactly.
+    """
+    raw = _story_bytes().replace(b"\r\n", b"\n")  # a git checkout on Windows may add \r
+    if hashlib.sha256(raw).hexdigest() != MASTER_ZACHARIUS_SHA256:
+        raise RuntimeError(
+            "atelier/data/master_zacharius.txt does not match its checksum; "
+            "reinstall the atelier package or restore the file."
+        )
+    return raw.decode("utf-8")
+
+
+def gpt2_ranks() -> dict[bytes, int]:
+    """Return GPT-2's byte-level BPE merge table: token bytes mapped to rank.
+
+    Returns:
+        50,256 entries; the rank of each token is also its id. `<|endoftext|>` (50256) is
+        separate, see GPT2_ENDOFTEXT_ID.
+
+    Raises:
+        ImportError: if tiktoken is not installed.
+
+    Why this works: tiktoken downloads and checksums the table on first use. The cache goes
+    under the shared atelier cache unless TIKTOKEN_CACHE_DIR is already set. The import is
+    inside the function so `atelier` still imports where tiktoken is absent.
+    """
+    os.environ.setdefault("TIKTOKEN_CACHE_DIR", str(cache_dir() / "tiktoken"))
+    from tiktoken_ext import openai_public
+
+    return openai_public.gpt2()["mergeable_ranks"]

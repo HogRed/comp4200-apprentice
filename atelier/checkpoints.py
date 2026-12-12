@@ -71,7 +71,9 @@ def fetch(name: str) -> Path:
         name: A key of `REGISTRY`, such as "week05-diffusion.pt".
 
     Returns:
-        Path to the cached file.
+        Path to the cached file, in the cache's `provided/` folder. A student's own run saves
+        to the cache folder itself under the same name, so keeping the course's copy apart
+        means resuming never overwrites the student's weights.
 
     Raises:
         KeyError: if `name` is not registered.
@@ -81,7 +83,8 @@ def fetch(name: str) -> Path:
         available = ", ".join(sorted(REGISTRY)) or "(none published yet)"
         raise KeyError(f"Unknown checkpoint {name!r}. Available: {available}")
     entry = REGISTRY[name]
-    target = cache_dir() / name
+    target = cache_dir() / "provided" / name
+    target.parent.mkdir(exist_ok=True)
     if target.exists() and sha256_of(target) == entry.sha256:
         return target
     return download_verified(entry.url, entry.sha256, target)

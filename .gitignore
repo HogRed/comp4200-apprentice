@@ -3,6 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 data/
+# ...except the vendored package data (atelier/data/master_zacharius.txt)
+!/atelier/data/
 checkpoints/
 *.pt
 .DS_Store

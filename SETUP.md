@@ -85,25 +85,27 @@ The first `uv sync` downloads Python and PyTorch, which takes a few minutes. Jup
 opens in your browser. VS Code with the Jupyter extension also works: pick the
 `.venv` interpreter inside `comp4200`.
 
-## 6. Your first submission: week 0
+## 6. Your first submission: week 1
+
+Your first submission is week 1's project. Make its branch:
 
 ```bash
-git switch -c week00
+git switch -c week01
 ```
 
-Open `projects/week00-arrival/project.ipynb`, run the first cell, and confirm you see
-a line starting `COMP-4200 · week00 · mode: bench`. Complete the notebook, then:
+Open `projects/week01-entering-the-atelier/project.ipynb`, run the first cell, and confirm
+you see a line starting `COMP-4200 · week01 · mode: bench`. Complete the notebook, then:
 
 ```bash
-uv run pytest projects/week00-arrival
-git add projects/week00-arrival
-git commit -m "Week 0"
-git push -u origin week00
+uv run pytest projects/week01-entering-the-atelier
+git add projects/week01-entering-the-atelier
+git commit -m "Week 1"
+git push -u origin week01
 ```
 
-On GitHub, open a **pull request** from `week00` into `main` **in your own repository**.
+On GitHub, open a **pull request** from `week01` into `main` **in your own repository**.
 A check runs the public tests on your pull request; a green check means they pass.
-Paste the pull request's link into the Canvas assignment.
+Paste the pull request's link into the Canvas assignment by Wednesday at 11:59 pm.
 
 ## Every week
 
