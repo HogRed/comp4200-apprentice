@@ -250,6 +250,20 @@ CONFIGS: dict[str, dict[str, dict]] = {
             "lr": 3e-3,
         },
     },
+    "week09": {
+        "bench": {
+            "est_minutes": 1,
+            "budget_minutes": 5,
+            "prompt": "The master looked at",
+            "new_tokens": 10,
+        },
+        "manufacture": {
+            "est_minutes": 1,
+            "budget_minutes": 5,
+            "prompt": "The master looked at",
+            "new_tokens": 30,
+        },
+    },
 }
 
 
