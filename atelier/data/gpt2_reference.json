@@ -1,0 +1,38 @@
+{
+  "source": "openai-community/gpt2 model.safetensors via transformers GPT2LMHeadModel (eager)",
+  "transformers": "5.21.0",
+  "torch": "2.14.1+cpu",
+  "prompt": "The master looked at",
+  "prompt_ids": [
+    464,
+    4958,
+    3114,
+    379
+  ],
+  "top_ids": [
+    262,
+    607,
+    502,
+    683,
+    465
+  ],
+  "top_logits": [
+    -65.453903,
+    -65.903236,
+    -66.201347,
+    -66.272606,
+    -66.571144
+  ],
+  "greedy_ids": [
+    262,
+    734,
+    286,
+    606,
+    11,
+    290,
+    531,
+    11,
+    366,
+    40
+  ]
+}

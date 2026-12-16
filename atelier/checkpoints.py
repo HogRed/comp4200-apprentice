@@ -1,12 +1,14 @@
 """Download, verify, and cache the pretrained weights the course provides.
 
-A student whose training run dies at 2 a.m. calls `wb.checkpoint("week05-diffusion.pt")`
+A student whose training run dies at 2 a.m. calls `wb.checkpoint("week05-unet.pt")`
 and continues from the provided weights instead of starting over.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.resources
+import json
 import os
 import urllib.request
 from dataclasses import dataclass
@@ -17,10 +19,14 @@ CACHE_ENV_VAR = "ATELIER_CACHE"
 
 @dataclass(frozen=True)
 class Checkpoint:
-    """Where a checkpoint lives and the SHA-256 digest it must match."""
+    """Where a checkpoint lives and the SHA-256 digest it must match.
+
+    A `sha256` of None marks an entry whose file is registered but not uploaded yet: the course
+    names it so notebooks and tests can refer to it, and `fetch` refuses it before downloading.
+    """
 
     url: str
-    sha256: str
+    sha256: str | None
 
 
 RELEASES = "https://github.com/HogRed/comp4200-apprentice/releases/download"
@@ -39,7 +45,50 @@ REGISTRY: dict[str, Checkpoint] = {
         url=f"{RELEASES}/part-1/week03-resnet8.pt",
         sha256="0471dd8b8de28aefc7169033770b50edc018945cf7a57f5ad12e9fbe50b0d57c",
     ),
+    "week04-noise-mlp.pt": Checkpoint(
+        url=f"{RELEASES}/part-1/week04-noise-mlp.pt",
+        sha256="6a7c90d762c48adf9379f6f96fe83291b17ee3a010a36c1850e20e05b5b4c5c6",
+    ),
+    "week05-unet.pt": Checkpoint(
+        url=f"{RELEASES}/part-1/week05-unet.pt",
+        sha256="e18a304ed1e20fe321876fe8a3294d58172bca59a56998c8f4177021d161f6cb",
+    ),
+    # OpenAI's GPT-2 124M, converted from Hugging Face's model.safetensors by
+    # tools/convert_gpt2.py (week 11).
+    "gpt2-124M.pt": Checkpoint(
+        url=f"{RELEASES}/part-3/gpt2-124M.pt",
+        sha256="5f20683612e095b98000069d58fa8aa75185cdf684044ada3bc4d40f3ef11d1d",
+    ),
 }
+
+
+def _reference_path() -> Path:
+    """Where the recorded GPT-2 reference outputs live inside the installed package."""
+    return Path(str(importlib.resources.files("atelier") / "data" / "gpt2_reference.json"))
+
+
+def gpt2_reference() -> dict:
+    """Return Hugging Face GPT-2's recorded outputs for week 11's prompt.
+
+    Returns:
+        A dict with "prompt", "prompt_ids", "top_ids", "top_logits" (the five highest logits at
+        the last position) and "greedy_ids" (ten greedy tokens), written once on the
+        instructor's machine by `tools/convert_gpt2.py --reference`.
+
+    Raises:
+        FileNotFoundError: if the reference has not been recorded yet.
+    """
+    path = _reference_path()
+    if not path.is_file():
+        raise FileNotFoundError(
+            "The GPT-2 reference outputs are not recorded yet. Ask your instructor."
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def is_pending(name: str) -> bool:
+    """Return True if `name` is registered but its file has not been uploaded yet."""
+    return name in REGISTRY and REGISTRY[name].sha256 is None
 
 
 def cache_dir() -> Path:
@@ -68,7 +117,7 @@ def fetch(name: str) -> Path:
     """Return a local, verified path to a registered checkpoint.
 
     Args:
-        name: A key of `REGISTRY`, such as "week05-diffusion.pt".
+        name: A key of `REGISTRY`, such as "week05-unet.pt".
 
     Returns:
         Path to the cached file, in the cache's `provided/` folder. A student's own run saves
@@ -77,12 +126,20 @@ def fetch(name: str) -> Path:
 
     Raises:
         KeyError: if `name` is not registered.
+        RuntimeError: if `name` is registered but not uploaded yet (nothing is downloaded).
         ValueError: if the downloaded file does not match its checksum.
     """
     if name not in REGISTRY:
         available = ", ".join(sorted(REGISTRY)) or "(none published yet)"
         raise KeyError(f"Unknown checkpoint {name!r}. Available: {available}")
     entry = REGISTRY[name]
+    if entry.sha256 is None:
+        # Why check before downloading: without a digest there is nothing to verify against,
+        # and a half-gigabyte download that can only fail wastes a student's evening.
+        raise RuntimeError(
+            f"Checkpoint {name!r} is registered but not uploaded yet. "
+            "Ask your instructor; the course will publish it before this week is taught."
+        )
     target = cache_dir() / "provided" / name
     target.parent.mkdir(exist_ok=True)
     if target.exists() and sha256_of(target) == entry.sha256:
