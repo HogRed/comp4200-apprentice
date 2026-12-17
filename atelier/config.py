@@ -346,7 +346,7 @@ CONFIGS: dict[str, dict[str, dict]] = {
             "checkpoint": False,
         },
         "manufacture": {
-            "est_minutes": 10,
+            "est_minutes": 2,  # 1.6 min on a Colab T4, GPT-2 download included (2026-12-16)
             "budget_minutes": 30,
             # GPT-2 124M's own shape (LLMFS 5.5): q/k/v biases on, 1024 positions, no dropout.
             "model": {
