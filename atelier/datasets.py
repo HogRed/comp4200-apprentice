@@ -9,6 +9,8 @@ because that is a skill the course teaches.
 
 Week 6 adds two text sources: `master_zacharius()`, a vendored short story (Jules Verne, 1854,
 Project Gutenberg #28657, public domain in the USA), and `gpt2_ranks()`, GPT-2's merge table.
+Week 12 adds `sms_spam()`, the SMS Spam Collection (Almeida & Hidalgo 2011, UCI dataset 228,
+CC BY 4.0), returned as a file path because reading it is part of the week's project.
 """
 
 from __future__ import annotations
@@ -306,3 +308,40 @@ def gpt2_ranks() -> dict[bytes, int]:
     from tiktoken_ext import openai_public
 
     return openai_public.gpt2()["mergeable_ranks"]
+
+
+# Week 12. SMS Spam Collection (Almeida & Hidalgo 2011, https://doi.org/10.24432/C5CC84, CC BY 4.0):
+# 5,574 labelled text messages. The course mirror holds UCI's zip byte for byte.
+SMS_SPAM_URL = f"{RELEASES}/datasets/sms_spam_collection.zip"
+SMS_SPAM_FALLBACK_URL = "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip"
+SMS_SPAM_SHA256 = "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3"
+
+
+def sms_spam() -> Path:
+    """Return the path of the SMS Spam Collection file, downloading it once.
+
+    Returns:
+        Path to `SMSSpamCollection`: one message per line, `ham` or `spam`, a tab, then the text
+        (UTF-8, 5,574 lines).
+
+    Raises:
+        urllib.error.URLError: if neither the course mirror nor UCI can be reached.
+        ValueError: if a download does not match its checksum.
+    """
+    folder = data_dir() / "sms_spam"
+    path = folder / "SMSSpamCollection"
+    if path.exists():
+        return path
+    folder.mkdir(parents=True, exist_ok=True)
+    archive = folder / "sms_spam_collection.zip"
+    try:
+        download_verified(SMS_SPAM_URL, SMS_SPAM_SHA256, archive)
+    except urllib.error.URLError:
+        print(
+            "Course mirror unreachable; downloading the SMS Spam Collection from the original host."
+        )
+        download_verified(SMS_SPAM_FALLBACK_URL, SMS_SPAM_SHA256, archive)
+    with zipfile.ZipFile(archive) as zipped:
+        zipped.extract("SMSSpamCollection", folder)
+    archive.unlink()
+    return path

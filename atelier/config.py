@@ -376,6 +376,62 @@ CONFIGS: dict[str, dict[str, dict]] = {
             "checkpoint": True,
         },
     },
+    "week12": {
+        # Classification fine-tuning on the de-duplicated, balanced SMS Spam Collection
+        # (914 / 130 / 262 messages); bench caps messages at 64 tokens (week 12 spec §7.6).
+        "bench": {
+            "est_minutes": 4,
+            "budget_minutes": 10,
+            # GPT-2 124M's own shape (LLMFS 5.5): q/k/v biases on, 1024 positions, no dropout.
+            "model": {
+                "vocab_size": 50257,
+                "context_length": 1024,
+                "emb_dim": 768,
+                "n_heads": 12,
+                "n_layers": 12,
+                "drop_rate": 0.0,
+                "qkv_bias": True,
+            },
+            "weights": "gpt2-124M.pt",
+            "max_length": 64,
+            "epochs": 1,
+            "batch_size": 8,
+            "lr": 5e-5,
+            "weight_decay": 0.1,
+            "eval_freq": 50,
+            "eval_iter": 5,
+            "train_frac": 0.7,
+            "val_frac": 0.1,
+            "seed": 1851,
+            "checkpoint": False,  # about 2 minutes on a CPU, one epoch: nothing worth saving
+        },
+        "manufacture": {
+            "est_minutes": 8,
+            "budget_minutes": 20,
+            # GPT-2 124M's own shape (LLMFS 5.5): q/k/v biases on, 1024 positions, no dropout.
+            "model": {
+                "vocab_size": 50257,
+                "context_length": 1024,
+                "emb_dim": 768,
+                "n_heads": 12,
+                "n_layers": 12,
+                "drop_rate": 0.0,
+                "qkv_bias": True,
+            },
+            "weights": "gpt2-124M.pt",
+            "max_length": None,  # pad to the longest training message, as LLMFS 6.3
+            "epochs": 5,
+            "batch_size": 8,
+            "lr": 5e-5,
+            "weight_decay": 0.1,
+            "eval_freq": 50,
+            "eval_iter": 5,
+            "train_frac": 0.7,
+            "val_frac": 0.1,
+            "seed": 1851,
+            "checkpoint": False,  # minutes on a T4; nothing worth saving between epochs
+        },
+    },
 }
 
 
