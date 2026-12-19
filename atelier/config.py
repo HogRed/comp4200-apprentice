@@ -432,6 +432,69 @@ CONFIGS: dict[str, dict[str, dict]] = {
             "checkpoint": False,  # minutes on a T4; nothing worth saving between epochs
         },
     },
+    "week13": {
+        # Instruction fine-tuning and LoRA on the 1,100-entry instruction dataset (week 13 spec §8).
+        "bench": {
+            "est_minutes": 8,
+            "budget_minutes": 10,
+            # GPT-2 shape with q/k/v biases on and no dropout, as weeks 11-12 (exact parity at init).
+            "model": {
+                "vocab_size": 50257,
+                "context_length": 1024,
+                "emb_dim": 768,
+                "n_heads": 12,
+                "n_layers": 12,
+                "drop_rate": 0.0,
+                "qkv_bias": True,
+            },
+            "weights": "gpt2-124M.pt",
+            "max_train": 200,
+            "batch_size": 8,
+            "epochs": 1,
+            "lr": 5e-5,
+            "lora_lr": 8e-4,  # lowest validation loss of 1e-4, 3e-4, 8e-4 (sweep, 2026-12-18)
+            "weight_decay": 0.1,
+            "lora_rank": 16,
+            "lora_alpha": 16,
+            "eval_freq": 10,
+            "eval_iter": 2,
+            "n_responses": 10,
+            "max_new_tokens": 48,
+            "allowed_max_length": 1024,
+            "seed": 1851,
+            "checkpoint": False,
+        },
+        "manufacture": {
+            "est_minutes": 20,
+            "budget_minutes": 45,
+            # GPT-2 shape with q/k/v biases on and no dropout, as weeks 11-12 (exact parity at init).
+            "model": {
+                "vocab_size": 50257,
+                "context_length": 1024,
+                "emb_dim": 1024,
+                "n_heads": 16,
+                "n_layers": 24,
+                "drop_rate": 0.0,
+                "qkv_bias": True,
+            },
+            "weights": "gpt2-355M.pt",
+            "max_train": None,
+            "batch_size": 8,
+            "epochs": 2,
+            "lr": 5e-5,
+            "lora_lr": 8e-4,  # the bench sweep's winner; not measured on 355M
+            "weight_decay": 0.1,
+            "lora_rank": 16,
+            "lora_alpha": 16,
+            "eval_freq": 5,
+            "eval_iter": 5,
+            "n_responses": 107,
+            "max_new_tokens": 256,
+            "allowed_max_length": 1024,
+            "seed": 1851,
+            "checkpoint": False,
+        },
+    },
 }
 
 

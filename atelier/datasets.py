@@ -11,6 +11,8 @@ Week 6 adds two text sources: `master_zacharius()`, a vendored short story (Jule
 Project Gutenberg #28657, public domain in the USA), and `gpt2_ranks()`, GPT-2's merge table.
 Week 12 adds `sms_spam()`, the SMS Spam Collection (Almeida & Hidalgo 2011, UCI dataset 228,
 CC BY 4.0), returned as a file path because reading it is part of the week's project.
+Week 13 adds `instruction_data()`, the 1,100-entry instruction set from Raschka's
+LLMs-from-scratch (LLMFS 7.2, Apache 2.0), also returned as a file path for the same reason.
 """
 
 from __future__ import annotations
@@ -344,4 +346,38 @@ def sms_spam() -> Path:
     with zipfile.ZipFile(archive) as zipped:
         zipped.extract("SMSSpamCollection", folder)
     archive.unlink()
+    return path
+
+
+# Week 13. The 1,100-entry instruction dataset from Raschka's LLMs-from-scratch (LLMFS 7.2,
+# Apache 2.0). The course mirror holds the file byte for byte.
+INSTRUCTION_DATA_URL = f"{RELEASES}/datasets/instruction-data.json"
+INSTRUCTION_DATA_FALLBACK_URL = (
+    "https://raw.githubusercontent.com/rasbt/LLMs-from-scratch/main/"
+    "ch07/01_main-chapter-code/instruction-data.json"
+)
+INSTRUCTION_DATA_SHA256 = "7e09a9af353722ca15c18bc580f093f9c39d3178335a75177319cb1e1d163944"
+
+
+def instruction_data() -> Path:
+    """Return the path of the instruction dataset, downloading it once.
+
+    Returns:
+        Path to `instruction-data.json`: a JSON list of 1,100 objects with `instruction`,
+        `input` and `output` strings.
+
+    Raises:
+        urllib.error.URLError: if neither the course mirror nor GitHub can be reached.
+        ValueError: if a download does not match its checksum.
+    """
+    folder = data_dir() / "instruction_data"
+    path = folder / "instruction-data.json"
+    if path.exists():
+        return path
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        download_verified(INSTRUCTION_DATA_URL, INSTRUCTION_DATA_SHA256, path)
+    except urllib.error.URLError:
+        print("Course mirror unreachable; downloading the instruction data from the original host.")
+        download_verified(INSTRUCTION_DATA_FALLBACK_URL, INSTRUCTION_DATA_SHA256, path)
     return path

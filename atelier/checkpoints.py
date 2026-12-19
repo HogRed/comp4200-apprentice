@@ -59,6 +59,11 @@ REGISTRY: dict[str, Checkpoint] = {
         url=f"{RELEASES}/part-3/gpt2-124M.pt",
         sha256="5f20683612e095b98000069d58fa8aa75185cdf684044ada3bc4d40f3ef11d1d",
     ),
+    # GPT-2 355M (Hugging Face gpt2-medium), converted the same way (week 13).
+    "gpt2-355M.pt": Checkpoint(
+        url=f"{RELEASES}/part-3/gpt2-355M.pt",
+        sha256="119468f8864836bd9e1ab4bc933399abd6d9313cceae9bc7f228caf9b432ee7f",
+    ),
 }
 
 
