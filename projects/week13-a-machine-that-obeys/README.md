@@ -123,9 +123,12 @@ know:
   to be wrong: 200 examples teach the form before the content.
 - `manufacture` (optional, on a free T4: Google Colab first, Kaggle as a backup): GPT-2 355M, 2
   epochs on all 913 training entries for each run, and all 107 test prompts answered by both. We
-  expect about 20 minutes and have set aside 45. These are **estimates**: this mode has not been run
-  yet. LoRA's learning rate there is the one chosen on bench, and it has not been tested on the
-  larger model.
+  expect about 20 minutes on a T4 and have set aside 45. Those minutes are **estimates**: this mode
+  has been run from start to finish only on the instructor's laptop CPU, where it took 129 minutes
+  (plugged in, 2026-12-18). In that run the loss on the validation answers fell from 2.88 to 1.04
+  with full fine-tuning and to 1.06 with LoRA; on the test answers the two ended at 1.17 and 1.21.
+  LoRA's learning rate is the one chosen on bench. It trained the larger model steadily, but we
+  tried no other rate there, so a better one may exist.
 
 **On Colab:** after the `--no-deps` install of the atelier wheel, run
 `!pip install -q tiktoken regex` in a cell of its own, as in weeks 10 and 11.
