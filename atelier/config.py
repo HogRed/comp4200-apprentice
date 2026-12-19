@@ -381,7 +381,9 @@ CONFIGS: dict[str, dict[str, dict]] = {
         # (914 / 130 / 262 messages); bench caps messages at 64 tokens (week 12 spec §7.6).
         "bench": {
             "est_minutes": 4,
-            "budget_minutes": 10,
+            # Over the 10-minute ceiling by Joe's exception (2026-12-18): 4.8 to 10.6 min on GitHub's
+            # runners, whose speed varies (conventions decision log).
+            "budget_minutes": 15,
             # GPT-2 124M's own shape (LLMFS 5.5): q/k/v biases on, 1024 positions, no dropout.
             "model": {
                 "vocab_size": 50257,
@@ -436,7 +438,9 @@ CONFIGS: dict[str, dict[str, dict]] = {
         # Instruction fine-tuning and LoRA on the 1,100-entry instruction dataset (week 13 spec §8).
         "bench": {
             "est_minutes": 8,
-            "budget_minutes": 10,
+            # Over the 10-minute ceiling by Joe's exception (2026-12-18): 4.8 to 10.1 min on GitHub's
+            # runners, whose speed varies (conventions decision log).
+            "budget_minutes": 15,
             # GPT-2 shape with q/k/v biases on and no dropout, as weeks 11-12 (exact parity at init).
             "model": {
                 "vocab_size": 50257,
@@ -482,7 +486,7 @@ CONFIGS: dict[str, dict[str, dict]] = {
             "batch_size": 8,
             "epochs": 2,
             "lr": 5e-5,
-            "lora_lr": 8e-4,  # the bench sweep's winner; not measured on 355M
+            "lora_lr": 8e-4,  # the bench sweep's winner; the only rate tried on 355M
             "weight_decay": 0.1,
             "lora_rank": 16,
             "lora_alpha": 16,
