@@ -124,6 +124,18 @@ Work in `projects/week03-.../project.ipynb`, run its tests, commit, push, open a
 request into your own `main`, and submit the link on Canvas. After your project is
 graded, merge the pull request.
 
+## Class notebooks
+
+Each class has a notebook on Canvas, with blanks you fill in as we go. Before class, download it
+and save it in a folder named `class` inside `comp4200`:
+
+```bash
+mkdir class                          # the first time only
+```
+
+Open it in JupyterLab or VS Code the same way you open a project, and run the first code cell to
+check that it starts. Class notebooks aren't graded.
+
 ## Using a GPU on Google Colab (manufacture mode)
 
 Every project runs on your laptop in `bench` mode. A few later weeks also have a

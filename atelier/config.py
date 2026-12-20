@@ -499,6 +499,55 @@ CONFIGS: dict[str, dict[str, dict]] = {
             "checkpoint": False,
         },
     },
+    "week14": {
+        # A small ViT and a small CLIP, sized for class on a CPU, so both modes are the same.
+        "bench": {
+            "est_minutes": 3,
+            "budget_minutes": 10,
+            "n_train": 6000,  # the Masterpiece kit's toy images, half with one shape
+            "n_val": 1000,
+            "patch": 4,
+            "dim": 64,
+            "heads": 4,
+            "layers": 2,
+            "drop_rate": 0.0,
+            "qkv_bias": True,
+            "joint_dim": 64,  # width of the space images and captions share
+            "vit_steps": 470,
+            "masked_steps": 100,  # a blind class token learns nothing more from extra steps
+            "clip_steps": 800,
+            "batch_size": 64,
+            "clip_batch": 32,
+            "lr": 1e-3,
+            "warmup_frac": 0.1,
+            "init_temperature": 0.07,  # CLIP's start: scores are multiplied by 1 / 0.07
+            "max_scale": 100,
+            "seed": 1851,
+        },
+        "manufacture": {
+            "est_minutes": 3,
+            "budget_minutes": 10,
+            "n_train": 6000,  # the Masterpiece kit's toy images, half with one shape
+            "n_val": 1000,
+            "patch": 4,
+            "dim": 64,
+            "heads": 4,
+            "layers": 2,
+            "drop_rate": 0.0,
+            "qkv_bias": True,
+            "joint_dim": 64,  # width of the space images and captions share
+            "vit_steps": 470,
+            "masked_steps": 100,  # a blind class token learns nothing more from extra steps
+            "clip_steps": 800,
+            "batch_size": 64,
+            "clip_batch": 32,
+            "lr": 1e-3,
+            "warmup_frac": 0.1,
+            "init_temperature": 0.07,  # CLIP's start: scores are multiplied by 1 / 0.07
+            "max_scale": 100,
+            "seed": 1851,
+        },
+    },
 }
 
 
