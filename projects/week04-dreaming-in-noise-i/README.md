@@ -71,7 +71,7 @@ hand-built functions should not call the library.
 - Work: 6–8 hours.
 - `bench` (graded): about 3 minutes for the whole notebook on a laptop CPU in one measured run.
   Under the test runner, expect roughly 8 to 9 minutes: an estimate, since in week 2 the runner
-  took about 3 times as long as a laptop. Expect an evaluation loss (`L_simple` on a 5,000-point spring held out
+  took about 3 times as long as a laptop. The time limit is 10 minutes. Expect an evaluation loss (`L_simple` on a 5,000-point spring held out
   from training) of about 0.25, a `nearest_distance` of about 0.022, and a preview in Part G that
   shows three clean turns.
 - `manufacture` (optional this week): 20,000 points and 40,000 training steps. It reached a
