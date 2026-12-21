@@ -97,7 +97,8 @@ CONFIGS: dict[str, dict[str, dict]] = {
     "week04": {
         "bench": {
             "est_minutes": 2,
-            "budget_minutes": 8,
+            # Raised from 8 (Joe, 2026-12-20): the runner is estimated at 8-9 min; 10 is the course cap.
+            "budget_minutes": 10,
             "n_points": 8_000,
             "schedule": "linear",
             "T": 1000,

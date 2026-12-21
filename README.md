@@ -8,7 +8,7 @@ Chaux-de-Fonds in the winter of 1851, building machines that see and write.
 - **Each week:** a new folder appears in `projects/`. Pull it, work on a `weekNN` branch,
   and submit a pull request in your own repository (see SETUP.md, "Every week").
 - **Two modes.** Every notebook runs in `bench` mode on your laptop's CPU, and in
-  `manufacture` mode on a free Google Colab GPU for full-size runs. The first cell tells you
+  `manufacture` mode on a free Google Colab GPU for full-size runs. The notebook's first two cells tell you
   which mode you are in.
 - **Course policies** (grading, late work, AI tools) are in the syllabus on Canvas.
 

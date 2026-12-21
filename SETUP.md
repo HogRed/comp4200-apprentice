@@ -35,6 +35,12 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Then install the GitHub CLI: download the macOS installer from <https://cli.github.com>
 (or run `brew install gh` if you use Homebrew).
 
+**Linux (Terminal):** install `git` and the GitHub CLI with your distribution's package
+manager (see <https://cli.github.com> for `gh`), then install uv:
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
 Close and reopen your terminal, then check: `git --version`, `gh --version`, and `uv --version`.
 
 Now sign in and set two git defaults:
@@ -93,8 +99,8 @@ Your first submission is week 1's project. Make its branch:
 git switch -c week01
 ```
 
-Open `projects/week01-entering-the-atelier/project.ipynb`, run the first cell, and confirm
-you see a line starting `COMP-4200 · week01 · mode: bench`. Complete the notebook, then:
+Open `projects/week01-entering-the-atelier/project.ipynb`, run the first two cells (the second one
+calls `workbench.start`), and confirm you see a line starting `COMP-4200 · week01 · mode: bench`. Complete the notebook, then:
 
 ```bash
 uv run pytest projects/week01-entering-the-atelier
