@@ -69,10 +69,11 @@ hand-built functions should not call the library.
 
 **Estimated time:**
 - Work: 6–8 hours.
-- `bench` (graded): about 3 minutes for the whole notebook on a laptop CPU in one measured run.
-  Under the test runner, expect roughly 8 to 9 minutes: an estimate, since in week 2 the runner
-  took about 3 times as long as a laptop. The time limit is 10 minutes. Expect an evaluation loss (`L_simple` on a 5,000-point spring held out
-  from training) of about 0.25, a `nearest_distance` of about 0.022, and a preview in Part G that
+- `bench` (graded): about 1 to 3 minutes for the whole notebook on a laptop CPU (two measured runs).
+  Your notebook is not timed: the check on your pull request runs the tests, not the whole
+  notebook. Leave the training steps as given anyway, so your numbers can be compared with the
+  ones below. Expect an evaluation loss (`L_simple` on a 5,000-point spring held out
+  from training) of about 0.25, a `nearest_distance` of about 0.02, and a preview in Part G that
   shows three clean turns.
 - `manufacture` (optional this week): 20,000 points and 40,000 training steps. It reached a
   `nearest_distance` of about 0.015. In one measured run its training took about 2 minutes on a
