@@ -90,7 +90,7 @@ memory):
 !pip install -q transformers accelerate
 ```
 
-It downloads about 5 GB of weights (measured on a laptop) and uses the model
+It downloads about 5.5 GB of weights (measured on a laptop) and uses the model
 `stable-diffusion-v1-5/stable-diffusion-inpainting`, which is released under the CreativeML
 OpenRAIL-M licence; read it before you use the weights for anything beyond this course. The cell
 runs 25 denoising steps on a watch dial and prints its own time.
@@ -133,7 +133,5 @@ pull request link into Canvas by Wednesday at 11:59 pm.
 
 **If your run dies:** set `RESUME_FROM_CHECKPOINT = True` in Part D. That downloads the course's
 provided `manufacture` model (28×28) from the course repository's releases, not your partial run.
-Until the course has posted that model, the cell stops with an `Unknown checkpoint` error. The
-download is saved under the same name, `week05-unet.pt`, so it replaces your own file in
-the cache folder. Copy your file elsewhere first if you want to keep it. The notebook then resizes
+The notebook then resizes
 the training and validation digits to 28×28 to match and goes on with sampling and inpainting.
