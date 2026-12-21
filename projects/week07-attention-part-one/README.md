@@ -59,7 +59,7 @@ notebook's attention examples are the ones from the lectures, so you can check e
 
 **What's in the notebook:** Parts A-E: softmax, attention without weights, scaled dot-product
 attention, the module, and a training run on Verne's story. Lucien's library version (the same
-computation with `F.scaled_dot_product_attention` and `nn.MultiheadAttention`) and the written
+computation with `F.scaled_dot_product_attention`) and the written
 answers come after Part E.
 
 **Keep `F.scaled_dot_product_attention`, `nn.MultiheadAttention` and every library softmax out of
