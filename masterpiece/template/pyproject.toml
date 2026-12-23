@@ -1,0 +1,41 @@
+[project]
+name = "captioner"
+version = "0.1.0"
+description = "Our team's image captioner for the COMP-4200 Masterpiece."
+requires-python = ">=3.11"
+dependencies = [
+    "comp4200-atelier @ git+https://github.com/HogRed/comp4200-apprentice",
+    "torch>=2.4",
+    "tiktoken>=0.14",
+    "pillow>=10",
+    "nltk>=3.9",
+    "nbformat>=5.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ipykernel>=6.29"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/captioner"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pytest.ini_options]
+testpaths = ["checks"]
+addopts = "--import-mode=importlib"
+
+# CPU-only PyTorch wheels except on macOS, as in the course repo; Colab and Kaggle keep their own.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+# atelier needs torchvision too: the same CPU index, so it matches torch.
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

@@ -1,0 +1,13 @@
+# CLIP vectors for the 5,000 photos (about 10 MB): rebuilt from the photos, never committed.
+clip_vectors.pt
+# Photos, downloads and training checkpoints live in your cache folder (Drive on Colab).
+data/
+cache/
+*.zip
+train-step*.pt
+# Python and editor clutter.
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/

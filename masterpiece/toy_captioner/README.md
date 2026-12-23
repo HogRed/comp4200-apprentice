@@ -61,8 +61,16 @@ targets:   —   a   red   circle   <end>
 ```
 
 Everything here is a PyTorch library module (`nn.Conv2d`, `nn.TransformerEncoder`,
-`torch.optim.AdamW`). In your Masterpiece, the core of your paper's method is yours to build by
-hand.
+`torch.optim.AdamW`). In your Masterpiece, these parts are your own code, built by hand, not
+library calls. In stage 1: the language model (seam 3, your P9 GPT) and the prefix join (seam 4,
+putting the prefix vectors in front of the words). In stage 2 (real photos; see
+[`../README.md`](../README.md)) more are yours: the image encoder (your week 14 ViT grown to
+CLIP's size, with QuickGELU, a close approximation of GELU and the curve CLIP was trained with);
+the weight loader, which copies CLIP's published weights into your own modules; the mapper, a
+small layer that turns CLIP's one image vector into K = 10 prefix vectors as wide as GPT-2's word
+vectors; week 13's LoRA; training that resumes after a disconnect; and BLEU-4, a
+caption score that counts how many 1- to 4-word runs your caption shares with the human
+captions.
 
 ## The four seams
 
@@ -76,8 +84,22 @@ with its own.
 | 3 · The language model | `tok_emb` (word embeddings), `pos_emb` (position embeddings), `blocks` (the two transformer layers), `out_head` (scores every vocabulary word) | Your own GPT from P9-P10, or GPT-2's weights loaded into it (week 11) |
 | 4 · The joining | `ToyCaptioner.forward`: one prefix vector in front of the words | Several prefix vectors, cross-attention from words to image features, or a shared embedding space as in CLIP |
 
-Terms in the last column: **frozen** means loaded pretrained and not trained (see
-[`PAPERS.md`](../PAPERS.md)). A **Vision Transformer** is a transformer that reads an image cut
+Terms in the last column: a **frozen** encoder is loaded with weights someone else already
+trained, and those weights stay fixed while the rest of your model learns. A **Vision Transformer** is a transformer that reads an image cut
 into patches. In **cross-attention**, the word positions attend to image vectors kept outside the
 sequence, instead of placing them in it. In a **shared embedding space** (CLIP), the image and
 the caption are each turned into a vector, trained so that matching pairs point the same way.
+
+## Next: stage 2
+
+Once your stage 1 version runs end to end (that is what you show at the in-class Checkpoint,
+Thursday of week 14; see [`../README.md`](../README.md)), go to
+[`../photo_captioner/README.md`](../photo_captioner/README.md): the same prefix idea with CLIP's
+image encoder, GPT-2 and real photographs. The stage 2 guide says the Judge (the team member who scores the captions; roles are in
+[`../README.md`](../README.md)) can start their part on day one, before the Checkpoint: BLEU-4
+and the most-common baseline (it writes the training set's most common caption for every photo,
+a floor to beat) need only the captions and the split (the fixed list, given in the stage 2
+kit, of which photos are for training, validation and testing). The other baseline,
+nearest-neighbour, finds the training photo whose CLIP image vector points most nearly the same
+way as the test photo's and reuses that photo's caption. It needs those vectors, so until your
+image encoder and weight loader work, write and test it on stand-in vectors.
