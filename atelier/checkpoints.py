@@ -64,6 +64,13 @@ REGISTRY: dict[str, Checkpoint] = {
         url=f"{RELEASES}/part-3/gpt2-355M.pt",
         sha256="119468f8864836bd9e1ab4bc933399abd6d9313cceae9bc7f228caf9b432ee7f",
     ),
+    # Week 15's Masterpiece: the COCO val2017 captions (CC BY 4.0, first five per photo). The
+    # CLIP weights are not mirrored (their licence does not clearly allow it; week 15 spec §2):
+    # teams download them from OpenAI with the kit's data.download_openai_vitb32.
+    "coco-val2017-captions.json": Checkpoint(
+        url=f"{RELEASES}/part-4/coco-val2017-captions.json",
+        sha256="730af8003d497ec7cde844acccd2ab8f1ac7d4506dd830200422df160aa906c6",
+    ),
 }
 
 

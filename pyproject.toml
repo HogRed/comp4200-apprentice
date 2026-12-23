@@ -16,6 +16,8 @@ dependencies = [
     "diffusers>=0.42",
     "tiktoken>=0.14",
     "regex>=2026.9",
+    "nltk>=3.9",  # BLEU parity in the Masterpiece kit (week 15)
+    "pillow>=10",  # photo loading for the captioner
 ]
 
 [project.optional-dependencies]
@@ -54,6 +56,7 @@ explicit = true
 [tool.pytest.ini_options]
 testpaths = ["tests", "weeks", "projects"]
 addopts = "--import-mode=importlib"
+markers = ["setup: a hidden-test self-test that never calls team code (not scored)"]
 pythonpath = ["."]
 
 [tool.ruff]

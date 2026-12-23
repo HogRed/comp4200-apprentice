@@ -551,6 +551,55 @@ CONFIGS: dict[str, dict[str, dict]] = {
             "seed": 1851,
         },
     },
+    "week15": {
+        # Stage 1 (bench): the kit's toy shapes and toy encoder, P9's GPT at toy size, on a CPU.
+        "bench": {
+            "est_minutes": 1,  # measured 2026-12-21: stage1.ipynb in 20 s on the laptop CPU
+            "budget_minutes": 10,
+            "k": 2,  # prefix vectors the mapper hands the language model
+            "encoder_dim": 64,  # the kit's toy encoder: one 64-number vector per image
+            "gpt": {
+                "vocab_size": 12,  # the toy captioner's word list
+                "context_length": 10,  # K = 2 prefix slots + up to 8 words (no <start>)
+                "emb_dim": 64,
+                "n_heads": 4,
+                "n_layers": 2,
+                "drop_rate": 0.0,
+                "qkv_bias": False,
+            },
+            "n_train": 6000,  # toy images, as in the kit and week 14
+            "n_val": 1000,
+            "batch_size": 64,
+            "steps": 300,
+            "lr": 1e-3,
+            "seed": 1851,
+        },
+        # Stage 2 (manufacture): CLIP ViT-B/32 + GPT-2 124M with LoRA on COCO, one T4 session.
+        "manufacture": {
+            # Measured 2026-12-23 on a Colab T4 (reference/results-t4.json): embedding 84 s,
+            # the 1,250 training steps 392 s, captioning the 500 test photos 15 s, peak GPU
+            # memory 2.62 GB. About 8 minutes of work; the estimate leaves room for the first
+            # run's downloads (about 1.2 GB) and slower team code.
+            "est_minutes": 15,
+            "budget_minutes": 90,
+            "k": 10,  # prefix vectors from the mapper
+            "lora_rank": 16,
+            "lora_alpha": 16,
+            "steps": 1250,
+            "batch_size": 32,
+            "lr_lora": 8e-4,
+            "lr_mapper": 1e-3,
+            "weight_decay": 0.01,
+            "warmup_frac": 0.05,
+            "grad_clip": 1.0,
+            "max_tokens": 30,  # longest caption generated or trained on
+            "checkpoint_every": 250,  # steps between saves, so a Colab disconnect costs little
+            "seed": 1851,
+            "n_train": 4000,
+            "n_val": 500,
+            "n_test": 500,
+        },
+    },
 }
 
 
