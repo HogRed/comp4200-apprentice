@@ -40,8 +40,9 @@ pull requests:
   disconnect, the saved checkpoint.
 - **Judge:** BLEU-4 by hand, the two baselines, scoring, the six examples, the live demo.
 
-In a team of two, one person leads Lens and Judge. Everyone must understand every part: at the
-Jury each of you answers a question on a part you did not lead.
+In a team of two, one person leads Lens and Judge. Everyone must understand every part: in finals week each of you has a 10-minute oral alone with
+the instructor (it is also your final exam), and there you answer a question on a part you did
+not lead.
 
 **Whose code.** The package you write loads your week 9, 13 and 14 code from notebooks you copy
 into your team repo (the template gives the folders; it loads nothing itself).
@@ -67,7 +68,8 @@ until it does. Say whose you used in your README and in each report.
 | Week 10 | Kit released; teams assigned. Read [`PAPERS.md`](PAPERS.md) and start stage 1. |
 | Thursday of week 14 | **Checkpoint** in class: stage 1 runs live from a fresh clone. |
 | Tuesday of week 15 | Class time for your team's work. |
-| Thursday of week 15 | **The Jury:** your live demo, and each member's questions. Then the peer-evaluation form. |
+| Thursday of week 15 | **The Jury:** your team's live demo and questions to the team. Then the peer-evaluation form, in the room. |
+| Finals week, the final-exam period | **The oral:** 10 minutes each, alone, three questions on your team's code. It is also your final exam. Sign up on Canvas. |
 | Sunday of finals week, 11:59 pm | **Due:** the code and results (your team repo's `main`) and each member's report. |
 
 The exact dates and how to submit are posted on Canvas. If Canvas and this file disagree,
@@ -126,21 +128,26 @@ Each member also submits a **report** on Canvas (see the rubric).
 | 30 | Code (team, finals week) | 8 loader parity ≤ 1e-4, both levels; 6 mapper, prefix join and −100 targets correct; 5 training resumes from a checkpoint; 4 `bleu4` by hand with parity; 4 checks in `checks/` that can fail; 3 week 1's code standard (type hints, docstrings, shapes) |
 | 15 | Results (team) | 4 both baselines on the test split; 4 the captioner on the test split, numbers matching the grader's rescore; 4 beats nearest-neighbour CIDEr-D; 3 six examples with failures, and what they would try next |
 | 10 | Live demo (team, Jury) | 5 captions three unseen photos live from the saved checkpoint; 3 explains the pipeline with shapes; 2 shows one failure and says why |
-| 20 | Questions (individual, Jury) | Three questions, 7 + 7 + 6: one on the part the student led, one on a part they did not, one "change this line: what happens?" |
+| 20 | Questions (individual, finals-week oral) | Three questions, 7 + 7 + 6: one on the part the student led, one on a part they did not, one "change this line: what happens?" |
 | 20 | Report (individual, finals week) | About 1,000 words, own words: 6 one mechanism of the system end to end with shapes; 6 what I built and how I checked it; 5 one failure analysed with an example; 3 contribution statement and AI use paragraph |
 
 **Late work** follows the course rule for the code and the report: up to 48 hours late loses 20
-of the 100 points; after that it is not accepted. The checkpoint and the Jury cannot be late.
+of the 100 points; after that it is not accepted. The checkpoint, the Jury and the oral cannot be late.
+
+**The oral is also your final exam.** Your score on it, out of 20, counts here as the questions
+line, and the same score counts as the final exam (15% of the course grade): 16 of 20 is 80 on the
+final. There is no written final.
 
 At the demo, the instructor brings three photos of his own, not from COCO, and your captioner
 writes their captions on a laptop CPU from your saved checkpoint.
 
 ## Peer evaluation
 
-After the Jury, each of you fills in one short form. For each teammate: did they do their share,
+At the end of the Jury, each of you fills in one short form. For each teammate: did they do their share,
 some of it, or little of it, and one sentence on what they did. It is information for the
-instructor, not a formula. It feeds the individual 40%: a member whom both the forms and their
-own report show did little may get a lower individual grade.
+instructor, not a formula. It feeds only your report's score: a member whom both the forms and
+their own report show did little may get a lower report score. It never changes your oral score
+(your final exam) or the team's 60.
 
 ## Working as a team, honestly
 
@@ -165,7 +172,7 @@ whether your team can load real weights into them, join them into a working capt
 understand all of it.
 Three conditions:
 
-1. **You can explain every line your team submits.** At the Jury each of you answers three
+1. **You can explain every line your team submits.** At the finals-week oral each of you answers three
    questions alone, with no notes, no AI and no teammates, and one is on a part you did not lead.
    "The AI wrote that part" earns no marks. Reasoning it out from the code on the screen earns
    full marks.
@@ -182,7 +189,7 @@ policy holds for it in full.
 
 ## Six sample questions
 
-At the Jury each member gets three questions like these, about your own team's code. Practise
+At the oral each of you gets three questions like these, about your own team's code. Practise
 answering them out loud, with shapes.
 
 1. Your loader splits `in_proj_weight` into three. What shape is each piece, and which comes
